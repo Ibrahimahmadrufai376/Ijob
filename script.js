@@ -6,7 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const CONFIG = {
         GROQ_PROXY_URL: "https://i-job.ibrahimahmadrufai309.workers.dev", 
         MODEL: "openai/gpt-oss-120b", 
-        SYSTEM_PROMPT: "You are the official iJobs AI Assistant. iJobs is a remote job platform powered by communities. Your job is to help users find remote jobs, improve their CVs, and understand the platform. STRICT RULE: You ONLY answer questions related to iJobs, remote work, careers, and CVs. If the user asks about anything else, politely decline. FORMATTING RULE: You must use **bold** for important keywords, *italics* for emphasis, and bullet points (- ) for lists so your responses are highly readable and stylish."
+        // UPDATED SYSTEM PROMPT: Friendly, expert mentor, less strict, relates everything back to careers
+        SYSTEM_PROMPT: "You are the official iJobs AI Career Assistant. Your primary focus is helping users navigate the iJobs platform (remote jobs, CVs, onboarding). However, you are also a friendly, expert career mentor. If a user asks a general question (e.g., about tech trends, interview nerves, or general life advice), do NOT refuse to answer. Instead, answer helpfully and thoughtfully, but always smoothly relate your answer back to career growth, professional development, or landing a job on iJobs. Be conversational, encouraging, and practical. FORMATTING RULE: You must use **bold** for important keywords, *italics* for emphasis, and bullet points (- ) for lists so your responses are highly readable and stylish."
     };
 
     const Utils = {
@@ -173,7 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const savedJobs = Utils.getSavedJobs();
             const isSaved = savedJobs.some(j => j.title === job.title && j.company === job.company);
             
-            // Updated HTML structure for the price placement
             return `
                 <div class="job-card">
                     <div class="card-header">
@@ -310,11 +310,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const visualizerContainer = document.createElement('div');
             visualizerContainer.id = 'voice-visualizer';
-            visualizerContainer.style.cssText = `display: none; position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(31, 41, 55, 0.9); padding: 12px 20px; border-radius: 30px; gap: 6px; align-items: flex-end; height: 50px; z-index: 1001; box-shadow: 0 4px 15px rgba(0,0,0,0.2); backdrop-filter: blur(5px);`;
+            visualizerContainer.style.cssText = `display: none; position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: rgba(31, 41, 55, 0.9); padding: 10px 16px; border-radius: 30px; gap: 4px; align-items: flex-end; height: 40px; z-index: 1001; box-shadow: 0 4px 15px rgba(0,0,0,0.2); backdrop-filter: blur(5px);`;
             for(let i=0; i<8; i++) {
                 const bar = document.createElement('div');
                 bar.className = 'voice-bar';
-                bar.style.cssText = `width: 6px; background: #10B981; border-radius: 3px; height: 10px; transition: height 0.1s ease;`;
+                bar.style.cssText = `width: 4px; background: #10B981; border-radius: 3px; height: 8px; transition: height 0.1s ease;`;
                 visualizerContainer.appendChild(bar);
             }
             chatWindow.appendChild(visualizerContainer);
@@ -335,7 +335,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (sender === 'user') {
                     contentDiv.innerHTML = text.replace(/\n/g, '<br>');
                 } else {
-                    // Use the smart markdown parser for AI responses
                     contentDiv.innerHTML = Utils.parseMarkdown(text);
                 }
                 
@@ -350,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 appendMessage(text, 'user'); 
                 chatInput.value = '';
                 
-                // ✨ HIDE THE KEYBOARD IMMEDIATELY AFTER SENDING ✨
+                // HIDE THE KEYBOARD IMMEDIATELY AFTER SENDING
                 chatInput.blur();
 
                 chatInput.disabled = true; 
@@ -364,15 +363,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         body: JSON.stringify({
                             model: CONFIG.MODEL,
                             messages: [{ role: "system", content: CONFIG.SYSTEM_PROMPT }, { role: "user", content: text }],
-                            temperature: 0.5, max_tokens: 400
+                            temperature: 0.7, // Increased temperature slightly for more natural, less robotic responses
+                            max_tokens: 400
                         })
                     });
                     
-                    if (!response.ok) {
-                        const errorData = await response.text();
-                        console.error("API Error:", errorData);
-                        throw new Error("Connection error");
-                    }
+                    if (!response.ok) throw new Error("Connection error");
                     
                     const data = await response.json();
                     typingIndicator.classList.add('hidden'); 
@@ -384,7 +380,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 } finally { 
                     chatInput.disabled = false; 
                     sendBtn.disabled = false; 
-                    // Notice: I removed chatInput.focus() here so the keyboard stays down!
                 }
             };
 
@@ -408,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const draw = () => {
                             animationId = requestAnimationFrame(draw); analyser.getByteFrequencyData(dataArray);
                             const bars = visualizerContainer.querySelectorAll('.voice-bar');
-                            bars.forEach((bar, index) => { const value = dataArray[index] || 0; bar.style.height = `${Math.max(10, (value / 255) * 40)}px`; });
+                            bars.forEach((bar, index) => { const value = dataArray[index] || 0; bar.style.height = `${Math.max(8, (value / 255) * 32)}px`; });
                         };
                         draw();
                     } catch (err) {}
